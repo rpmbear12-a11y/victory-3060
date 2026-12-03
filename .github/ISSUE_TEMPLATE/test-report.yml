@@ -1,0 +1,57 @@
+name: Test report (frame rate or a problem)
+description: How the game ran on your PC, with the logs. Frame-rate reports from slower CPUs and GPUs help the most.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing. The logs are in `%USERPROFILE%\AppData\LocalLow\victory-nv\logs\` when you started with **Play-3060.cmd**, else in `%LOCALAPPDATA%\victory\logs\` (paste the folder into File Explorer's address bar). The window shows the log's path at the start, on the line `Log: ...`.
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU and its memory
+      placeholder: RTX 3060 12 GB
+    validations:
+      required: true
+  - type: input
+    id: cpu
+    attributes:
+      label: CPU
+      placeholder: i7-11700K
+    validations:
+      required: true
+  - type: input
+    id: ram
+    attributes:
+      label: RAM, Windows version, driver version
+      placeholder: 32 GB, Windows 11 24H2, 591.44
+  - type: dropdown
+    id: launcher
+    attributes:
+      label: How the game was started
+      options:
+        - Play-3060.cmd (this fork's preset)
+        - victory.exe menu
+        - Play-VIctory.cmd or another launcher
+        - Something else (say below)
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Frame-rate summary
+      description: Run `python scripts\fps-summary.py "<the play log>"` and paste what it prints. Say where in the game it was (cell, corridor, cutscene).
+      render: text
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected and what you saw. For a picture problem, a screenshot.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Drag the play log here, and `data\7952987A\crashes.log` (in the same folder as `logs\`) if the game crashed.
+    validations:
+      required: true
