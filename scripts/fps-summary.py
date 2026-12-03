@@ -22,8 +22,9 @@ import sys
 
 LINE = re.compile(
     r"^(?P<at>\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?)Z\s+INFO victory_gpu::host: "
-    r"(?P<fps>[\d.]+) fps, (?P<ms>[\d.]+) ms/frame \((?P<cpu>[\d.]+) preparing.*?; "
-    r"(?P<gpu>[\d.]+) on the GPU.*?\), (?P<draws>\d+) draws/frame"
+    r"(?P<fps>[\d.]+) fps, (?P<ms>[\d.]+) ms/frame(?: ab=(?P<ab>[AB])(?P<flip>\*)?)? "
+    r"\((?P<cpu>[\d.]+) preparing.*?; (?P<gpu>[\d.]+) on the GPU; (?P<back>[\d.]+) copying back"
+    r".*?\), (?P<draws>\d+) draws/frame"
     r"(?:.*?\((?P<making>\d+) being made\))?"
 )
 EMULATED = re.compile(r"^(?P<at>\S+)Z\s+INFO victory_loader::console_insn: .*emulated=(?P<n>\d+)")
@@ -51,6 +52,9 @@ def read(path):
                         "fps": float(m["fps"]),
                         "cpu": float(m["cpu"]),
                         "gpu": float(m["gpu"]),
+                        "back": float(m["back"]),
+                        "ab": m["ab"],
+                        "flip": bool(m["flip"]),
                         "draws": int(m["draws"]),
                         "making": int(m["making"] or 0),
                     }
@@ -119,6 +123,7 @@ def main():
     below = lambda limit: sum(dt for _, dt, l in spans if l["fps"] < limit) / seconds * 100
     cpu = sum(dt * l["cpu"] for _, dt, l in spans) / seconds
     gpu = sum(dt * l["gpu"] for _, dt, l in spans) / seconds
+    back = sum(dt * l["back"] for _, dt, l in spans) / seconds
     ms = 1000 / (frames / seconds)
 
     print(f"log: {a.log}")
@@ -133,11 +138,23 @@ def main():
     print(f"median: {quantile(by_fps, 0.5):.1f} fps; low 5 %: {quantile(by_fps, 0.05):.1f}; "
           f"low 1 %: {quantile(by_fps, 0.01):.1f}; lowest line: {by_fps[0][0]:.1f}; highest: {by_fps[-1][0]:.1f}")
     print(f"time below 30 fps: {below(30):.0f} %, below 25: {below(25):.0f} %, below 20: {below(20):.0f} %")
-    print(f"a frame: {cpu:.1f} ms preparing on the CPU, {gpu:.1f} ms on the GPU (averages)")
+    print(f"a frame: {cpu:.1f} ms preparing on the CPU, {gpu:.1f} ms on the GPU, "
+          f"{back:.1f} ms copying back to the CPU (averages)")
     if gpu >= 0.85 * ms:
         print("  -> the GPU is the limit: settings that lighten the picture help, CPU ones do not")
     elif cpu >= 0.85 * ms:
         print("  -> preparing on the CPU is the limit")
+    # VICTORY_AB_LINES=<n>: both sides of the experiment, the first line after a flip left out.
+    sides = {}
+    for _, dt, l in spans:
+        if l["ab"] and not l["flip"]:
+            t, f = sides.get(l["ab"], (0.0, 0.0))
+            sides[l["ab"]] = (t + dt, f + dt * l["fps"])
+    if len(sides) == 2:
+        (ta, fa), (tb, fb) = sides["A"], sides["B"]
+        a_fps, b_fps = fa / ta, fb / tb
+        print(f"A/B (VICTORY_AB_LINES): A {a_fps:.2f} fps over {ta:.0f} s, B {b_fps:.2f} fps over {tb:.0f} s, "
+              f"B is {(b_fps / a_fps - 1) * 100:+.1f} %")
     if lacks:
         print("console CPU instructions this CPU lacks (emulated): " + ", ".join(lacks))
     if len(emulated) >= 2:
