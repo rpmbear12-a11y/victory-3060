@@ -310,7 +310,7 @@ impl Job {
                 },
             };
             // SAFETY: the caller's.
-            unsafe { crate::census::ctr(&list, &to, 0, 0, 0, &from, None) };
+            unsafe { crate::census::ctr(list, &to, 0, 0, 0, &from, None) };
         }
     }
 }

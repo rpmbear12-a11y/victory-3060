@@ -284,6 +284,8 @@ thread_local! {
 }
 
 /// The list type of the title queue whose submission this thread sends now.
+/// (Read by the diagnostics build's timeline spans alone.)
+#[cfg_attr(not(feature = "diagnostics"), allow(dead_code))]
 pub(crate) fn current_title_kind() -> Option<u32> {
     TITLE.get().map(|(k, _)| k)
 }

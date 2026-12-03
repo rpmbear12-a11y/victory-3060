@@ -13,12 +13,19 @@ jobs:
       - uses: actions/github-script@v7
         env:
           REPLY: |
-            Please attach both logs from the run that went wrong. Without them we can only guess. Paste `%LOCALAPPDATA%` into the address bar of File Explorer to get there.
+            Please attach both logs from the run that went wrong. Without them we can only guess.
 
-            1. The play log, in `%LOCALAPPDATA%\victory\logs\`: the newest `victory-nvidia-play-<date>-<time>-<number>.log` (from `victory.exe`) or `victory-nvidia-<date>-<time>.log` (from the script launcher). The window shows its path at the start, on the line `Log: ...`.
-            2. The crash log: `%LOCALAPPDATA%\VIctory\data\7952987A\crashes.log`, and, if there is one from that run, the newest `victory-<date>-<time>-<number>.crash.log` in `%LOCALAPPDATA%\VIctory\data\7952987A\temp\`.
+            Where they are depends on how the game was started. Paste the folder into the address bar of File Explorer:
 
-            Also say which GPU, Windows version (10 or 11)
+            - **Play-3060.cmd** (the preset of this fork): `%USERPROFILE%\AppData\LocalLow\victory-nv`
+            - **victory.exe, Play-VIctory.cmd or the other launchers**: `%LOCALAPPDATA%\victory` (or the folder `VICTORY_HOME` names, if you set it)
+
+            In that folder:
+
+            1. The play log, in `logs\`: the newest `victory-nvidia-play-<date>-<time>-<number>.log` (from `victory.exe` and Play-3060.cmd) or `victory-nvidia-<date>-<time>.log` (from the script launcher). The window shows its path at the start, on the line `Log: ...`.
+            2. The crash log: `data\7952987A\crashes.log`, and, if there is one from that run, the newest `victory-<date>-<time>-<number>.crash.log` in `data\7952987A\temp\`.
+
+            Also say which GPU and CPU, Windows version (10 or 11), and which launcher and settings you used. For a frame-rate report, `python scripts\fps-summary.py <play log>` prints the numbers to paste.
         with:
           script: |
             const body = context.payload.issue.body || '';

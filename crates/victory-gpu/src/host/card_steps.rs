@@ -742,7 +742,7 @@ fn record(
     unsafe {
         if first {
             // What earlier lists' shaders wrote, first.
-            crate::census::rb(&list, &[D3D12_RESOURCE_BARRIER {
+            crate::census::rb(list, &[D3D12_RESOURCE_BARRIER {
                 Type: D3D12_RESOURCE_BARRIER_TYPE_UAV,
                 Flags: D3D12_RESOURCE_BARRIER_FLAG_NONE,
                 Anonymous: D3D12_RESOURCE_BARRIER_0 {
@@ -752,17 +752,17 @@ fn record(
                 },
             }]);
         } else {
-            crate::census::rb(&list, &[transition(between, constants, dest)]);
+            crate::census::rb(list, &[transition(between, constants, dest)]);
         }
         for &(buffer, offset, at, len) in reads {
-            crate::census::cbr(&list, between, at, buffer, offset, len);
+            crate::census::cbr(list, between, at, buffer, offset, len);
         }
-        crate::census::rb(&list, &barriers);
+        crate::census::rb(list, &barriers);
         for &(buffer, offset, at, len) in writes {
-            crate::census::cbr(&list, buffer, offset, between, at, len);
+            crate::census::cbr(list, buffer, offset, between, at, len);
         }
         if !done.is_empty() {
-            crate::census::rb(&list, &done);
+            crate::census::rb(list, &done);
         }
     }
 }

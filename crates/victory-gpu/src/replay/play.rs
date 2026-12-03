@@ -1550,13 +1550,13 @@ impl Player {
         if let Some(n) = std::env::var("VICTORY_REPLAY_STEPS").ok().and_then(|v| v.trim().parse::<usize>().ok()).filter(|&n| n > 0) {
             for (k, all) in early.chunks(n).enumerate() {
                 // SAFETY: an open list; live resources.
-                self.worker.run(|list| unsafe { crate::census::rb(&list, all) }).with_context(|| format!("state changes of idle resources, step {k} of {n}"))?;
+                self.worker.run(|list| unsafe { crate::census::rb(list, all) }).with_context(|| format!("state changes of idle resources, step {k} of {n}"))?;
             }
             // SAFETY: as above.
-            self.worker.run(|list| unsafe { crate::census::rb(&list, &[alias()]) }).context("the alias barrier")?;
+            self.worker.run(|list| unsafe { crate::census::rb(list, &[alias()]) }).context("the alias barrier")?;
             for (k, all) in into.chunks(n).enumerate() {
                 // SAFETY: as above.
-                self.worker.run(|list| unsafe { crate::census::rb(&list, all) }).with_context(|| format!("state changes of loaded resources, step {k} of {n}"))?;
+                self.worker.run(|list| unsafe { crate::census::rb(list, all) }).with_context(|| format!("state changes of loaded resources, step {k} of {n}"))?;
             }
             tracing::info!("state changes done: {} idle, {} loaded", early.len(), into.len());
         } else {
@@ -1564,11 +1564,11 @@ impl Player {
                 // SAFETY: an open list; live resources.
                 unsafe {
                     for all in early.chunks(1000) {
-                        crate::census::rb(&list, all);
+                        crate::census::rb(list, all);
                     }
-                    crate::census::rb(&list, &[alias()]);
+                    crate::census::rb(list, &[alias()]);
                     for all in into.chunks(1000) {
-                        crate::census::rb(&list, all);
+                        crate::census::rb(list, all);
                     }
                 }
             })?;
@@ -1623,7 +1623,7 @@ impl Player {
         self.worker.run(|list| {
             for all in back.chunks(1000) {
                 // SAFETY: an open list; live resources.
-                unsafe { crate::census::rb(&list, all) };
+                unsafe { crate::census::rb(list, all) };
             }
         }).context("restoring initial resource states after upload")?;
         if missing > 0 {
@@ -2461,7 +2461,7 @@ impl Player {
                     },
                 }]);
             } else {
-                crate::census::rb(&list, &[alias(), uav_barrier(None)]);
+                crate::census::rb(list, &[alias(), uav_barrier(None)]);
             }
         }
     }
@@ -3477,7 +3477,7 @@ fn to_rect(r: [i32; 4]) -> RECT {
 unsafe fn barriers(list: &ID3D12GraphicsCommandList, all: &[D3D12_RESOURCE_BARRIER]) {
     for some in all.chunks(1000) {
         // SAFETY: the caller's.
-        unsafe { crate::census::rb(&list, some) };
+        unsafe { crate::census::rb(list, some) };
     }
 }
 

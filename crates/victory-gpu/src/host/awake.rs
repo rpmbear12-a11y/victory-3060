@@ -127,7 +127,7 @@ fn run(device: &ID3D12Device, wanted: &dyn Fn() -> bool, stop: &AtomicBool) -> w
     // objects live until what was sent last has run.
     unsafe {
         let root: ID3D12RootSignature = device.CreateRootSignature(0, &code)?;
-        let pso: ID3D12PipelineState = crate::census::ccps(&device, &D3D12_COMPUTE_PIPELINE_STATE_DESC {
+        let pso: ID3D12PipelineState = crate::census::ccps(device, &D3D12_COMPUTE_PIPELINE_STATE_DESC {
             pRootSignature: std::mem::transmute_copy(&root),
             CS: D3D12_SHADER_BYTECODE {
                 pShaderBytecode: code.as_ptr().cast(),

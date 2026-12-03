@@ -539,7 +539,7 @@ fn make(device: &ID3D12Device, buffer: impl Fn(u64) -> Option<ID3D12Resource>, b
                 CS: D3D12_SHADER_BYTECODE { pShaderBytecode: code.as_ptr().cast(), BytecodeLength: code.len() },
                 ..Default::default()
             };
-            crate::census::ccps(&device, &desc)
+            crate::census::ccps(device, &desc)
         }
     };
     let keep = pipeline("KEEP", s!("keep"))?;
@@ -591,7 +591,7 @@ fn pass() -> Option<&'static Pass> {
 fn uav_barrier(list: &ID3D12GraphicsCommandList) {
     let barrier = D3D12_RESOURCE_BARRIER { Type: D3D12_RESOURCE_BARRIER_TYPE_UAV, ..Default::default() };
     // SAFETY: an open list; the barrier names no resource.
-    unsafe { crate::census::rb(&list, &[barrier]) };
+    unsafe { crate::census::rb(list, &[barrier]) };
 }
 
 /// Whether the light of a frame has been kept: the estimate has something

@@ -1095,7 +1095,7 @@ impl PreludeUpload {
                 },
             };
             // SAFETY: an open list; both locations name live resources.
-            unsafe { crate::census::ctr(&list, &to, 0, 0, 0, &from, None) };
+            unsafe { crate::census::ctr(list, &to, 0, 0, 0, &from, None) };
         }
     }
 }

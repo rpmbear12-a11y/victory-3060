@@ -51,6 +51,35 @@ and VIctory's data, caches and logs under `%USERPROFILE%\AppData\LocalLow\victor
   where there is water. Without them the water is darker and bluer (upstream #1926 makes this
   the default on 32-lane hosts).
 
+## On older and Intel CPUs
+
+The title is built for the console's AMD CPU and uses a few instructions an Intel CPU (or an
+older one) lacks; each one it runs is an exception the layer emulates, a trip into Windows and
+back. `clzero` loops, `monitorx` / `mwaitx` and `clwb` were already replaced in the title's code
+at their first exception. **SSE4a's `extrq` / `insertq`** (AMD's alone) were still emulated
+every time: about 1,200 exceptions a second in the cell on a tester's Intel CPU (issue #1),
+all from one `insertq xmm0, xmm1, 16, 16`.
+
+Now the forms with the field in immediates are replaced too, by a jump to the same operation
+in SSE2 (`crates/victory-loader/src/console_insn_stub.rs`). The stubs give the XMM registers
+the emulation gives, bit for bit, and touch no general register, flag or memory: a test runs
+every register (and pair), field length and index against the emulation (1,114,114 stubs).
+On by default; `--set VICTORY_PATCH_SSE4A=0` goes back to emulating each time. The register
+forms are 4 bytes, too short for the jump, and stay emulated. The picture is the same; the
+gain is CPU time on the title's threads (on Intel CPUs), not GPU time.
+
+## Measuring a run
+
+```
+python scripts\fps-summary.py "%USERPROFILE%\AppData\LocalLow\victory-nv\logs\<play log>"
+```
+
+prints the average frame rate over the time in game (loading and the first pipeline builds
+left out), the median, the 5 % and 1 % lows, the share of time under 30 / 25 / 20 fps, the
+CPU and GPU milliseconds of a frame, and the console CPU instructions emulated a second.
+`--from` / `--to` (seconds) cut a stretch, `--all` keeps everything. Paste it into the test
+report issue form.
+
 ## What else is in it
 
 | Change | Effect on the RTX 3060 |

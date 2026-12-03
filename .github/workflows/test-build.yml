@@ -1,0 +1,38 @@
+name: Test build
+
+# A zip laid out like the release (victory.exe, Play-3060.cmd, docs, the fps script),
+# built from any branch but main, for testers to try a change before it is released.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release -p victory --locked
+      - name: Lay out
+        shell: pwsh
+        run: |
+          $d = "victory-3060-test"
+          New-Item -ItemType Directory "$d\docs", "$d\scripts" | Out-Null
+          Copy-Item target\release\victory.exe, Play-3060.cmd, README.md, LICENSE $d
+          Copy-Item docs\victory-3060.md, docs\asset-policy.md "$d\docs"
+          Copy-Item scripts\fps-summary.py "$d\scripts"
+          git rev-parse --short HEAD | Out-File "$d\commit.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: victory-3060-test-${{ github.sha }}
+          path: victory-3060-test
