@@ -274,7 +274,7 @@ impl Buffers {
         unsafe {
             if std::mem::take(&mut self.fresh) {
                 list.CopyResource(&self.card, &self.uploads[self.turn].0);
-                crate::census::rb(&list, &[transition(&self.card, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_COPY_SOURCE)]);
+                crate::census::rb(list, &[transition(&self.card, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_COPY_SOURCE)]);
             }
             let from = D3D12_TEXTURE_COPY_LOCATION {
                 pResource: std::mem::transmute_copy(&self.card),
@@ -298,7 +298,7 @@ impl Buffers {
                 Anonymous: D3D12_TEXTURE_COPY_LOCATION_0 { SubresourceIndex: 0 },
             };
             let part = D3D12_BOX { left: 0, top: 0, front: 0, right: w.min(width - at.0), bottom: h.min(height - at.1), back: 1 };
-            crate::census::ctr(&list, &to, at.0, at.1, 0, &from, Some(&part));
+            crate::census::ctr(list, &to, at.0, at.1, 0, &from, Some(&part));
         }
     }
 }

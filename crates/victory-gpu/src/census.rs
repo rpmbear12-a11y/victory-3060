@@ -135,8 +135,8 @@ fn texels(location: &D3D12_TEXTURE_COPY_LOCATION, b: Option<&D3D12_BOX>) -> u64 
         let f = unsafe { &location.Anonymous.PlacedFootprint.Footprint };
         return u64::from(f.Width) * u64::from(f.Height) * u64::from(f.Depth);
     }
-    // SAFETY: a live resource of the caller's location.
-    let Some(r) = (unsafe { location.pResource.as_ref() }) else { return 0 };
+    // A live resource of the caller's location.
+    let Some(r) = location.pResource.as_ref() else { return 0 };
     // SAFETY: a plain call.
     let d = unsafe { r.GetDesc() };
     // The subresource's size is not looked up: the whole top level.
@@ -235,8 +235,8 @@ pub(crate) fn ab_line() -> String {
     }
     let n = AB_LINES.fetch_add(1, Ordering::Relaxed);
     let b = AB_B.load(Ordering::Relaxed);
-    let tag = format!(" ab={}{}", if b { "B" } else { "A" }, if n % every == 0 { "*" } else { "" });
-    if (n + 1) % every == 0 {
+    let tag = format!(" ab={}{}", if b { "B" } else { "A" }, if n.is_multiple_of(every) { "*" } else { "" });
+    if (n + 1).is_multiple_of(every) {
         AB_B.store(!b, Ordering::Relaxed);
     }
     tag

@@ -1061,14 +1061,14 @@ void look() {
                 unsafe {
                     if let Some(upload) = upload {
                         for (level, f) in footprints.iter().enumerate() {
-                            crate::census::ctr(&list, &sub(texture, level as u32), 0, 0, 0, &placed(upload, *f), None);
+                            crate::census::ctr(list, &sub(texture, level as u32), 0, 0, 0, &placed(upload, *f), None);
                         }
                     }
-                    crate::census::rb(&list, &[transition(texture, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_COPY_SOURCE)]);
+                    crate::census::rb(list, &[transition(texture, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_COPY_SOURCE)]);
                     for (level, f) in footprints.iter().enumerate() {
-                        crate::census::ctr(&list, &placed(&back, *f), 0, 0, 0, &sub(texture, level as u32), None);
+                        crate::census::ctr(list, &placed(&back, *f), 0, 0, 0, &sub(texture, level as u32), None);
                     }
-                    crate::census::rb(&list, &[transition(texture, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_COPY_DEST)]);
+                    crate::census::rb(list, &[transition(texture, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_COPY_DEST)]);
                 }
             });
             let mut read = Vec::new();
@@ -1186,10 +1186,10 @@ void look() {
         rig.run(|list| {
             // SAFETY: an open list and live resources.
             unsafe {
-                crate::census::ctr(&list, &sub(&source, 0), 0, 0, 0, &placed(&source_bytes, source_layout.footprints[0]), None);
-                crate::census::rb(&list, &[transition(&source, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_COPY_SOURCE)]);
+                crate::census::ctr(list, &sub(&source, 0), 0, 0, 0, &placed(&source_bytes, source_layout.footprints[0]), None);
+                crate::census::rb(list, &[transition(&source, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_COPY_SOURCE)]);
                 // No tiles yet: this copy goes nowhere.
-                crate::census::ctr(&list, &sub(&texture, level), 0, 0, 0, &sub(&source, 0), None);
+                crate::census::ctr(list, &sub(&texture, level), 0, 0, 0, &sub(&source, 0), None);
             }
         });
         let before = rig.round_trip(&texture, &layout, None);
@@ -1200,7 +1200,7 @@ void look() {
         rig.give(&tiled, &texture, tiled.with_level(level));
         rig.run(|list| {
             // SAFETY: as above.
-            unsafe { crate::census::ctr(&list, &sub(&texture, level), 0, 0, 0, &sub(&source, 0), None) };
+            unsafe { crate::census::ctr(list, &sub(&texture, level), 0, 0, 0, &sub(&source, 0), None) };
         });
         let after = rig.round_trip(&texture, &layout, None);
         assert!(all(&after[level as usize], 0x5a), "the copy after the give left {:?}", after[level as usize]);
@@ -1335,15 +1335,15 @@ void look() {
         rig.run(|list| {
             // SAFETY: an open list and live objects.
             unsafe {
-                crate::census::rb(&list, &[transition(&texture, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE)]);
+                crate::census::rb(list, &[transition(&texture, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE)]);
                 list.SetDescriptorHeaps(&[Some(views.clone())]);
                 list.SetComputeRootSignature(&root);
                 list.SetPipelineState(&pipeline);
                 list.SetComputeRootDescriptorTable(0, views.GetGPUDescriptorHandleForHeapStart());
                 list.SetComputeRootUnorderedAccessView(1, words.GetGPUVirtualAddress());
                 list.Dispatch(1, 1, 1);
-                crate::census::rb(&list, &[transition(&words, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_COPY_SOURCE)]);
-                crate::census::cbr(&list, &back, 0, &words, 0, 16);
+                crate::census::rb(list, &[transition(&words, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_COPY_SOURCE)]);
+                crate::census::cbr(list, &back, 0, &words, 0, 16);
             }
         });
         // SAFETY: a read-back buffer the finished list copied sixteen bytes into.

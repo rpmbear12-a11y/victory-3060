@@ -343,7 +343,7 @@ fn make_from(device: &ID3D12Device, source: &str) -> windows::core::Result<Clamp
         let bytes =
             std::slice::from_raw_parts(code.GetBufferPointer().cast::<u8>(), code.GetBufferSize());
         let root: ID3D12RootSignature = device.CreateRootSignature(0, bytes)?;
-        let pso = crate::census::ccps(&device, &D3D12_COMPUTE_PIPELINE_STATE_DESC {
+        let pso = crate::census::ccps(device, &D3D12_COMPUTE_PIPELINE_STATE_DESC {
             pRootSignature: std::mem::transmute_copy(&root),
             CS: D3D12_SHADER_BYTECODE {
                 pShaderBytecode: bytes.as_ptr().cast(),
@@ -534,7 +534,7 @@ fn record_clamp_as(
     let skip = usize::from(!waits);
     unsafe {
         // Earlier shader writes (the title's argument and count passes) first.
-        crate::census::rb(&l, &first[skip..]);
+        crate::census::rb(l, &first[skip..]);
         if records > 0 {
             l.SetComputeRootSignature(&c.root);
             l.SetPipelineState(&c.pso);
@@ -545,7 +545,7 @@ fn record_clamp_as(
             l.SetComputeRootUnorderedAccessView(4, budget);
             l.Dispatch(records.div_ceil(64), 1, 1);
         }
-        crate::census::rb(&l, &second[skip..]);
+        crate::census::rb(l, &second[skip..]);
     }
     true
 }
@@ -869,7 +869,7 @@ void main() {
                 code.GetBufferSize(),
             );
             let root: ID3D12RootSignature = device.CreateRootSignature(0, bytes)?;
-            let pso = crate::census::ccps(&device, &D3D12_COMPUTE_PIPELINE_STATE_DESC {
+            let pso = crate::census::ccps(device, &D3D12_COMPUTE_PIPELINE_STATE_DESC {
                 pRootSignature: std::mem::transmute_copy(&root),
                 CS: D3D12_SHADER_BYTECODE {
                     pShaderBytecode: bytes.as_ptr().cast(),
@@ -3977,12 +3977,12 @@ void work() {
                             Between::Nothing => {}
                             Between::Pipeline => l.SetPipelineState(&self.pipelines[odd]),
                             Between::BarrierPair => {
-                                crate::census::rb(&l, &[transition(&self.other, target, read)]);
-                                crate::census::rb(&l, &[transition(&self.other, read, target)]);
+                                crate::census::rb(l, &[transition(&self.other, target, read)]);
+                                crate::census::rb(l, &[transition(&self.other, read, target)]);
                             }
                             Between::DepthMove => {
                                 let (from, to) = if odd == 0 { (written, tested) } else { (tested, written) };
-                                crate::census::rb(&l, &[transition(&self.depth, from, to)]);
+                                crate::census::rb(l, &[transition(&self.depth, from, to)]);
                             }
                             Between::Heaps => {
                                 l.SetDescriptorHeaps(&self.heap_pairs[odd]);
@@ -3994,14 +3994,14 @@ void work() {
                             Between::Compute | Between::ComputeWithWaits => {
                                 let waits = between == Between::ComputeWithWaits;
                                 if waits {
-                                    crate::census::rb(&l, &[super::uav_barrier()]);
+                                    crate::census::rb(l, &[super::uav_barrier()]);
                                 }
                                 l.SetComputeRootSignature(&self.work_root);
                                 l.SetPipelineState(&self.work);
                                 l.SetComputeRootUnorderedAccessView(0, self.words.GetGPUVirtualAddress());
                                 l.Dispatch(1, 1, 1);
                                 if waits {
-                                    crate::census::rb(&l, &[super::uav_barrier()]);
+                                    crate::census::rb(l, &[super::uav_barrier()]);
                                 }
                                 l.SetPipelineState(&self.pipelines[0]);
                             }

@@ -990,10 +990,10 @@ impl Menu {
         unsafe {
             if std::mem::take(&mut buffers.fresh) {
                 if std::mem::replace(&mut buffers.used, true) {
-                    crate::census::rb(&list, &[transition(&buffers.card, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_COPY_DEST)]);
+                    crate::census::rb(list, &[transition(&buffers.card, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_COPY_DEST)]);
                 }
                 list.CopyResource(&buffers.card, &buffers.uploads[buffers.turn].0);
-                crate::census::rb(&list, &[transition(&buffers.card, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_COPY_SOURCE)]);
+                crate::census::rb(list, &[transition(&buffers.card, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_COPY_SOURCE)]);
             }
             let from = D3D12_TEXTURE_COPY_LOCATION {
                 pResource: std::mem::transmute_copy(&buffers.card),
@@ -1011,7 +1011,7 @@ impl Menu {
                 Anonymous: D3D12_TEXTURE_COPY_LOCATION_0 { SubresourceIndex: 0 },
             };
             let part = D3D12_BOX { left: 0, top: 0, front: 0, right: w, bottom: h, back: 1 };
-            crate::census::ctr(&list, &to, x, y, 0, &from, Some(&part));
+            crate::census::ctr(list, &to, x, y, 0, &from, Some(&part));
         }
     }
 }

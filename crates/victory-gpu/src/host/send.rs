@@ -272,7 +272,7 @@ impl Own {
         for ((shadow, _), copy) in dirty.iter().zip(&self.copies) {
             for &(a, from, n) in &copy.runs {
                 // SAFETY: the caller's; live buffers, ranges inside them.
-                unsafe { crate::census::cbr(&list, &shadow.buffer, a as u64, &self.memory.buffer, from, n as u64) };
+                unsafe { crate::census::cbr(list, &shadow.buffer, a as u64, &self.memory.buffer, from, n as u64) };
             }
             let mut state = (looked(shadow) || !copy.runs.is_empty()).then_some(dest);
             if copy.pairs.1 > 0 {
@@ -292,7 +292,7 @@ impl Own {
         // SAFETY: the caller's; live objects.
         unsafe {
             if !first.is_empty() {
-                crate::census::rb(&list, &first);
+                crate::census::rb(list, &first);
             }
             if let Some(pass) = pass(host)
                 && self.copies.iter().any(|c| c.pairs.1 > 0)
@@ -315,7 +315,7 @@ impl Own {
                 }
             }
             if !last.is_empty() {
-                crate::census::rb(&list, &last);
+                crate::census::rb(list, &last);
             }
         }
     }

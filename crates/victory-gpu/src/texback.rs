@@ -192,7 +192,7 @@ pub(crate) fn record(list: &ID3D12GraphicsCommandList, target: Target) -> Option
             Anonymous: D3D12_TEXTURE_COPY_LOCATION_0 { SubresourceIndex: i as u32 },
         };
         // SAFETY: an open list; the texture is in the copy-source state.
-        unsafe { crate::census::ctr(&list, &to, 0, 0, 0, &from, None) };
+        unsafe { crate::census::ctr(list, &to, 0, 0, 0, &from, None) };
     }
     Some(Back { buffer, footprints, rows, mips, layout: target.layout, ticket: target.ticket })
 }

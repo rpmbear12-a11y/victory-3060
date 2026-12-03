@@ -1126,7 +1126,7 @@ fn copy_out(
     // SAFETY: an open list; live resources.
     unsafe {
         if !before.is_empty() {
-            crate::census::rb(&list, &before);
+            crate::census::rb(list, &before);
         }
         for p in pieces {
             let object = p.res.object();
@@ -1149,7 +1149,7 @@ fn copy_out(
             }
         }
         if !after.is_empty() {
-            crate::census::rb(&list, &after);
+            crate::census::rb(list, &after);
         }
     }
 }
@@ -1167,7 +1167,7 @@ pub(super) fn read_sub(
     // SAFETY: an open list; live resources.
     unsafe {
         if !there {
-            crate::census::rb(&list, &[gpu::transition(texture, ALL, state, COPY_SOURCE)]);
+            crate::census::rb(list, &[gpu::transition(texture, ALL, state, COPY_SOURCE)]);
         }
         list.CopyTextureRegion(
             &gpu::placed_location(to, f),
@@ -1178,7 +1178,7 @@ pub(super) fn read_sub(
             None,
         );
         if !there {
-            crate::census::rb(&list, &[gpu::transition(texture, ALL, COPY_SOURCE, state)]);
+            crate::census::rb(list, &[gpu::transition(texture, ALL, COPY_SOURCE, state)]);
         }
     }
 }

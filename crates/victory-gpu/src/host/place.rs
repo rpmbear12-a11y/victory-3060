@@ -182,7 +182,7 @@ unsafe fn wait_for_all(host: &Host, list: &ID3D12GraphicsCommandList) {
                 }),
             },
         };
-        crate::census::rb(&list, &[alias, uav]);
+        crate::census::rb(list, &[alias, uav]);
     }
 }
 

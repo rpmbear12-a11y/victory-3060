@@ -281,7 +281,7 @@ mod tests {
                 };
                 cmds.ClearRenderTargetView(overlay_rtv, color, Some(&[rect]));
             }
-            crate::census::rb(&cmds, &[
+            crate::census::rb(cmds, &[
                 crate::host::transition(&base, target, read),
                 crate::host::transition(&overlay, target, read),
             ]);
@@ -295,7 +295,7 @@ mod tests {
                     (3, 1),
                 )
                 .unwrap();
-            crate::census::rb(&cmds, &[crate::host::transition(
+            crate::census::rb(cmds, &[crate::host::transition(
                 &output,
                 target,
                 D3D12_RESOURCE_STATE_COPY_SOURCE,
